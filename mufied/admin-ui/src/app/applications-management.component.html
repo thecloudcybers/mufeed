@@ -1,0 +1,102 @@
+<div class="applications-container">
+  @if (message()) {
+    <div class="message-box" [class.error]="message().toLowerCase().includes('unable')">
+      {{ message() }}
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading">Loading applications...</div>
+  } @else if (applications().length === 0) {
+    <div class="no-data">No applications found.</div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="applications-table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Program</th>
+            <th>Application No</th>
+            <th>Subject</th>
+            <th>Marks</th>
+            <th>Status</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>State</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (app of applications(); track app.applicationNo) {
+            <tr>
+              <td>{{ app.studentName }}</td>
+              <td class="admission-for">{{ app.admissionFor }}</td>
+              <td class="mono">{{ app.applicationNo }}</td>
+              <td>{{ app.resultSubject || '-' }}</td>
+              <td class="marks-cell">{{ app.resultMark || '-' }}</td>
+              <td>
+                <span class="status-badge">{{ app.status || 'application' }}</span>
+              </td>
+              <td class="email-cell">{{ app.email }}</td>
+              <td>{{ app.mobileNumber }}</td>
+              <td>{{ app.state }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="btn-admit"
+                  (click)="openAdmitDialog(app)"
+                  [disabled]="!!admittingApplicationNo()"
+                  title="Move this student to Admissions and generate admission number"
+                >
+                  Admit
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (admissionDraft(); as draft) {
+    <div class="modal-backdrop" (click)="closeAdmitDialog()"></div>
+    <section class="admit-modal" role="dialog" aria-modal="true" aria-labelledby="admit-title">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker">Admission</p>
+          <h2 id="admit-title">Admit {{ draft.studentName }}</h2>
+        </div>
+        <button type="button" class="modal-close" (click)="closeAdmitDialog()" aria-label="Close">x</button>
+      </div>
+
+      <div class="modal-body">
+        <fieldset class="class-options">
+          <legend>Select class</legend>
+          @for (option of classOptions; track option) {
+            <label class="radio-option">
+              <input type="radio" name="admittedClass" [value]="option" [(ngModel)]="selectedClass" />
+              <span>{{ option }}</span>
+            </label>
+          }
+        </fieldset>
+
+        <div class="college-box">
+          <span>College</span>
+          <strong>{{ college }}</strong>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeAdmitDialog()">Cancel</button>
+        <button
+          type="button"
+          class="btn-admit"
+          (click)="confirmAdmission()"
+          [disabled]="!!admittingApplicationNo()"
+        >
+          {{ admittingApplicationNo() === draft.applicationNo ? 'Admitting...' : 'Admit' }}
+        </button>
+      </div>
+    </section>
+  }
+</div>
